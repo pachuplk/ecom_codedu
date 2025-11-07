@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block metadescription %} 
+    {% if category %}
+    {{ category.description|truncatewords:155}}
+    {% else %}
+    Welcome to Baqala vegetable station
+    {% endif %}
+{% endblock %}
+
+{% block title %} 
+    {% if category %}
+    {{ category.name }} - vegetable
+    {% else %}
+    See our New offers
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+{% if category %}
+<div>
+    <div class="row my_row_class">
+        <div class="mx-auto">
+        <p><class center><a href="{% url 'shop:allProdCat' %}">all products</a></p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="mx-auto">
+    {% if category %}
+    <center>
+    <img class="my_image" src="{{category.image.url}}" alt="{{category.name}}" height="100px" width="150px">
+    </center>
+</div>
+<br>
+<div>
+    <h1 class="text-center my_title">{{category.name}}</h1>
+    <p class="text-justify">{{category.description}}</p>
+</div>
+{% else %}
+<div>
+    <img class=" my_image_padding " src="{% static 'banner.png' %}"  alt="our products" height="750px" width="1500px"  >
+</div>
+<br>
+<div>
+    <h1 class="text-center my_title">Our Quality Products Collections</h1>
+    <p class="text-justify">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.</p>
+
+</div>
+{% endif %}
+
+<div class="container">
+    <div class="row">
+        {% for product in products.object_list %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center" style="min-width: 18 rem;">
+                <br><br>
+                <a href="{{product.get_url}}"><img src="{{product.image.url}}" width="100px" height="150px" alt="{{product.name}}"></a>
+                <div class="card-body">
+                    <h4>{{product.name}}</h4>
+                    <p>{{product.price}}</p>
+                </div>
+                
+            </div>
+            <!-- <br> -->
+        </div>
+        {% endfor %}
+    </div>
+    <div class="mx-auto">
+        
+       
+        {% if products.paginator.num_pages > 1 %}
+        <div class="text-center">
+            {% for pg in products.paginator.page_range %}
+            <a href="?page={{pg}}" class="btn btn-light btn-sm {% if products.number == pg %} active {% endif %}">{{pg}}</a>
+            {% endfor %}
+
+        </div>
+        {% endif %}
+
+    </div>
+    <br>
+</div>
+{% endblock %}

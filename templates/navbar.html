@@ -1,0 +1,81 @@
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
+  <div class="container-fluid">
+    <!--<a class="navbar-brand" href="#">Navbar</a> -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+       <!--<li class="nav-item">
+          <a class="nav-link active" aria-current="page" href="#">Home</a>
+        </li>--> 
+        <!--<li class="nav-item">
+          <a class="nav-link" href="#">shop</a>
+        </li>-->
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'shop:allProdCat' %}">Home</a>
+        </li>
+        
+        {% if user.is_authenticated %}
+        <li class="nav-item">
+           <a class="nav-link" href="/accounts/logout/">Logout</a>
+        </li>
+        {% else %}
+            
+
+        <li class="nav-item">
+          <a class="nav-link" href="/accounts/login/">Login</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/accounts/register/">Register</a>
+        </li>
+        {% endif %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Shop
+          </a>
+          <ul class="dropdown-menu">
+            <li class="nav-item dropdown {% if 'shop' in request.path %} active {% endif %}"></li>
+           <!-- <li><a class="dropdown-item" href="#">Action</a></li>
+            <li><a class="dropdown-item" href="#">Another action</a></li>-->
+            <li><a class="dropdown-item" href="{% url 'shop:allProdCat' %}">All Products</a></li>
+
+            <!--<li><hr class="dropdown-divider"></li
+            <li><a class="dropdown-item" href="#">Something else here</a></li>-->
+            {% for cat in links %}
+        <li><a class="dropdown-item" href="{{cat.get_url}}">{{cat.name}}</a></li>
+        {% endfor %}
+          </ul>
+        </li>
+        <!--<li class="nav-item">
+          <a class="nav-link disabled" aria-disabled="true">Disabled</a>
+        </li>-->
+        
+      
+      <li class="nav-item">
+          <a class="nav-link" href="{% url 'cart:cart_detail' %}"><i class="fa-solid fa-cart-shopping"></i></a>
+        </li>
+        {% if counter > 0%}
+          ({{counter}})
+        {% endif %}
+        </ul>
+      <form class="d-flex" role="search" action="{% url 'search_app:searchResult' %}" method="GET">
+        {% csrf_token %}
+        <input class="form-control me-2" name="q" type="search" placeholder="Search" aria-label="Search"/>
+        <button class="btn btn-outline-success" type="submit">
+
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</nav>
+<nav><!--
+    <ul>
+        <li><a href="{% url 'shop:allProdCat' %}">All Products</a></li>
+        {% for cat in links %}
+        <li><a href="{{cat.get_url}}">{{cat.name}}</a></li>
+        {% endfor %}
+        <li>your cart()</li>
+    </ul>
+</nav>-->

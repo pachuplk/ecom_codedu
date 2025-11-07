@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block metadescription %} 
+    This is the cart page. Proceed to review your items and place the order.
+{% endblock %}
+
+{% block title %} 
+    Cart - Online Store Easy Solutions
+{% endblock %}
+
+{% block content %}
+    {% if not cart_items %}
+    <div>
+        <div class="text-center">
+            <br>
+            <h1 class="text-center my-title">
+                Your Shopping cart is Empty!
+            </h1>
+            <br>
+            <p class="text-center"> 
+                Please Click <a href="{% url 'shop:allProdCat' %}">Here</a> to continue shooping
+            </p>
+        </div>
+    </div>
+    {% else %}
+    <div>
+        <div class="text-center">
+            <br>
+            <h1 class="text-center my_title">
+                Your Shopping Cart
+            </h1>
+            <br>
+
+        </div>
+
+        <div class="row mx-auto">
+            <div class="col-12 col-sm-12 col-md-12 col-lg-12">
+                <table class="table my_custom_table">
+                    <thead class="my_custom_thead">
+                        <tr>
+                            <th colspan="10">
+                                Your Items
+                            </th>
+                        </tr>
+
+                    </thead>
+                    <tbody>
+                        
+                        {% for cart_item in cart_items %}
+                        <tr>
+                            <td>
+                                <a href="cart_item.product.get_absolute_url">
+                                    <img src="{{cart_item.product.image.url}}" alt="" style="width: 100px; height: 100px;" class="float-left rounded costom_image">
+                                </a>
+                            </td>
+                            <td class="text-left">
+                                Name: {{cart_item.product.name}}
+                                <br>
+                                ID: {{cart_item.product.id}}
+                                <br>
+                                <!-- Price: ${{cart_item.product.price}} -->
+                                 {% if cart_item.product.get_discount_percentage > 0 %}
+                        <strong><p style="color: crimson;">Discount: {{cart_item.product.get_discount_percentage}}%</p></strong>
+
+                                 Price: $ <strike>{{cart_item.product.price}}</strike> {{cart_item.product.get_final_price}}
+                                {% else %}
+                                    Price: ${{cart_item.product.price}}
+                                    {% endif %}
+                                <br>
+                                Quantity: {{cart_item.quantity}} X ${{cart_item.product.get_final_price}}
+
+                            </td>
+                            <td>
+                                ${{cart_item.sub_total}}
+                            </td>
+                            {% if cart_item.quantity < cart_item.product.stock %}
+                            <td>
+                                <a href="{% url 'cart:add_cart' cart_item.product.id %}" class="custom_icon">
+                                    <i class="fa-solid fa-plus custom_icon"></i>
+                                </a> 
+                
+                            </td>
+                                                        <td>
+                                <a href="{% url 'cart:cart_remove' cart_item.product.id %}" class="custom_icon">
+                                    <i class="fa-solid fa-minus"></i>
+                                    <!-- <i class="fa-regular fa-square-minus"></i> -->
+                                </a> 
+                            </td>
+                            <td>
+                                <a href="{% url 'cart:full_remove' cart_item.product.id %}" class="custom_icon">
+                                    <i class="fa-solid fa-trash"></i></a>
+                                &nbsp;
+                            </td>
+                            {% else %}
+                            <td>
+                                <a href="{% url 'cart:cart_remove' cart_item.product.id %}" class="custom_icon">
+                                    <i class="fa-solid fa-minus"></i>
+                                    <!-- <i class="fa-regular fa-square-minus"></i> -->
+                                </a> 
+                            </td>
+                            <td>
+                                <a href="{% url 'cart:full_remove' cart_item.product.id %}" class="custom_icon">
+                                    <i class="fa-solid fa-trash"></i></a>
+                                &nbsp;
+                            </td>    
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                        <!-- <tr class="d-flex flex-column me-3"> -->
+                           
+                
+                    </tbody>
+                </table>
+                {% endif %}
+                <div class="col-12 col-sm-12 col-md-12 col-lg-12 text-center">
+                    <table class="table my_custom_table">
+                        <thead class="my_custom_thead">
+                            <tr>
+                                <th>
+                                    Checkout
+                                </th>
+                            </tr>
+                             <tr class="me-6">
+                            <td class="text-left">
+                                Your total is : <strong>{{total}}</strong>
+                            </td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    Please review your shopping cart items before proceeding with the order payment.
+                                </td>
+                            </tr>
+                            <a href="{% url 'cart:checkout' %}" id="rzp-button1" class="btn btn-success">Pay with Razorpay</a>
+                            <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+                            <script>
+                                var options = {
+                                    "key" : "{{razorpay_key}}",
+                                    "amount" : "{{payment.amount}}",
+                                    "currency" : "INR",
+                                    "name" : "My Django Shop",
+                                    "description" : "Cart Payment",
+                                    "order_id" : "{{payment.id}}",
+                                    "handler" : function(response){
+                                        window.location.href = "/cart/payment-success/?order_id={{order.id}}&payment_id=" + response.razorpay_payment_id + "&signature" + response.razorpay_signature;
+
+                                    },
+                                    "theme" : {
+                                        "color" : "#528FF0"
+                                    }
+                                };
+                                var rzp1 = new Razorpay(options);
+                                document.getElementById('rzp-button1').onclick = function(e){
+                                    rzp1.open();
+                                    e.preventDefault();
+                                }
+                            </script>
+                        </tbody>
+
+                    </table>
+                    <div class="mx-auto">
+                        <a class="btn btn-secondary btn-block my_custom_button" href="{% url 'shop:allProdCat' %}">Continue Shopping</a>
+                        <br><br>
+                    </div>
+                </div>
+          </div>  
+        </div>
+    </div>
+{% endblock %}
